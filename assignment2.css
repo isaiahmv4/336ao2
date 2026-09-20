@@ -1,0 +1,188 @@
+/*
+ * assignment2.css -- CS 336 Assignment 2: Styling with CSS
+ * Isaiah VanHorn (ivanhorn), September 20, 2026
+ *
+ * Recreates the top of www.calvin.edu: the logo and main menu sitting on a photo,
+ * with the "Think deeply" banner in the lower left. Fonts, sizes, spacing and
+ * colors were read off calvin.edu with the browser dev tools (README.md, Part 1).
+ */
+
+/* Calvin's two web fonts: Fjalla One (headline) and Montserrat (menu, subtitle). */
+@import url("https://fonts.googleapis.com/css2?family=Fjalla+One&family=Montserrat:wght@700&display=swap");
+
+:root {
+  --calvin-gold: #f3cd01;   /* hover bar color: rgb(243, 205, 1) on calvin.edu */
+  --content-width: 1210px;  /* calvin.edu: a 1250px container with 20px padding on each side */
+  --gutter: 20px;           /* least space allowed between the content and the window edge */
+  --item-gap: 20px;         /* space on each side of a menu item, so 40px between items */
+
+  /* Side padding that centers a --content-width column in any window, but never
+     drops below the gutter. The navbar and the banner both use it, so the logo
+     and the headline always start at the same x position. */
+  --side-padding: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Giving <html> its own background keeps the photo on <body> itself
+     (otherwise the body background would be moved to the whole canvas). */
+  background-color: #000;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;       /* anchor for the two shading layers below */
+  display: flex;
+  flex-direction: column;   /* navbar at the top, banner pushed to the bottom */
+  color: #fff;
+  font-family: "Montserrat", sans-serif;
+  /* Photo: Calvin University Gallery, "Computer Science Winter 2025".
+     Positioned at 70% so the instructor stays in view when narrow windows crop the sides. */
+  background: #000 url("images/cs-classroom.jpg") 70% 40% / cover no-repeat;
+}
+
+/* Shading copied from calvin.edu's banner, so white text reads on any photo.
+   ::after darkens the top of the page behind the menu. */
+body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, #000 7%, rgba(0, 0, 0, 0.2) 32%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ::before is the diagonal dark panel behind the headline (same clip-path as calvin.edu). */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #000 3%, rgba(0, 0, 0, 0.2) 32%);
+  clip-path: polygon(0 0, 15% 0, 85% 100%, 0 100%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* ---------- Navbar: logo on the left, menu on the right ---------- */
+
+#navbar-main {
+  position: relative;
+  z-index: 1;               /* above the shading layers */
+  display: flex;
+  align-items: center;      /* menu items are vertically centered on the logo */
+  padding: 24px var(--side-padding);
+}
+
+.navbar-brand {
+  flex: none;               /* the logo never shrinks; the menu wraps instead */
+  margin-right: var(--item-gap);
+}
+
+.navbar-logo {
+  display: block;           /* no inline-image gap under the logo */
+  /* The logo file is cropped to its visible edges, so its left edge lines up exactly
+     with the headline. 153px matches the visible size of calvin.edu's logo. */
+  width: 153px;
+  height: auto;
+}
+
+.navbar-menu {
+  display: flex;
+  flex-wrap: wrap;          /* items wrap to a second line when the window is narrowed */
+  /* auto left margin pushes the menu to the right side. The negative right margin
+     cancels the last item's own margin, so "Life at Calvin" ends at the content edge. */
+  margin: 0 calc(-1 * var(--item-gap)) 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.navbar-menu li {
+  margin: 10px var(--item-gap);  /* the same 40px between every pair of items */
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 21px;
+  white-space: nowrap;      /* "Life at Calvin" stays on one line */
+  cursor: pointer;
+  /* Both 3px borders are always there, just transparent. Hovering only changes a
+     color, so the text never moves. The top border balances the bottom one,
+     which keeps the text exactly centered on the logo. */
+  border-top: 3px solid transparent;
+  border-bottom: 3px solid transparent;
+}
+
+.navbar-menu li:hover {
+  border-bottom-color: var(--calvin-gold);
+}
+
+/* ---------- Banner: headline and subtitle in the lower left ---------- */
+
+.large-banner-container {
+  position: relative;
+  z-index: 1;               /* above the shading layers */
+  margin-top: auto;         /* sits at the bottom of the photo */
+  padding: 40px var(--side-padding) 70px;
+}
+
+.large-banner-title {
+  /* Makes the line break after "justly,", as on calvin.edu. In Fjalla One,
+     "Think deeply, act justly," is 9.0em wide and adding " live" makes it 10.6em,
+     so 10em falls between them. Using em keeps the break when the font size changes. */
+  max-width: 10em;
+  font-family: "Fjalla One", sans-serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.25;        /* 48px / 60px, as on calvin.edu */
+}
+
+.large-banner-subtitle {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ---------- Narrower windows ---------- */
+
+/* Below 992px, calvin.edu uses a smaller logo and a 32px headline. */
+@media (max-width: 991.98px) {
+  .navbar-logo {
+    width: 132px;
+  }
+
+  .large-banner-container {
+    padding-bottom: 40px;
+  }
+
+  .large-banner-title {
+    font-size: 32px;
+  }
+}
+
+/* Phones: the logo gets its own row and the menu wraps across the full width under it. */
+@media (max-width: 599.98px) {
+  :root {
+    --item-gap: 14px;
+  }
+
+  #navbar-main {
+    flex-wrap: wrap;
+    padding-top: 20px;
+    padding-bottom: 12px;
+  }
+
+  .navbar-menu {
+    flex-basis: calc(100% + 2 * var(--item-gap));
+    margin: 10px calc(-1 * var(--item-gap)) 0;  /* first item's text lines up with the logo */
+  }
+
+  .navbar-menu li {
+    margin-top: 6px;
+    margin-bottom: 6px;
+  }
+}
